@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECHCARE Assistant</title>
+
+  <!-- Google Font for futuristic look -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* === BODY & BACKGROUND === */
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: #0a0a0f;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+
+    /* Floating Neon Shapes */
+    .floating-shape {
+      position: fixed;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #00f0ff55, #ff00ff55);
+      top: calc(100% * var(--i) / 4);
+      left: calc(100% * var(--i) / 4);
+      animation: float 12s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); }
+      50% { transform: translateY(-60px) translateX(60px) rotate(180deg); }
+      100% { transform: translateY(0) translateX(0) rotate(360deg); }
+    }
+
+    /* === CHAT CONTAINER === */
+    .chat-container {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(20,20,30,0.6);
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+      box-shadow: 0 0 20px #00f0ff, 0 0 40px #ff00ff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid #00f0ff;
+    }
+
+    .chat-header {
+      background: linear-gradient(90deg, #00f0ff, #ff00ff);
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      text-shadow: 0 0 5px #00f0ff, 0 0 10px #ff00ff;
+    }
+
+    .language-select {
+      margin: 10px;
+      text-align: center;
+    }
+
+    select {
+      padding: 5px 10px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: none;
+      background: rgba(0,0,0,0.5);
+      color: #00f0ff;
+      text-shadow: 0 0 5px #00f0ff;
+    }
+
+    /* === CHAT BOX === */
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.3);
+      border-top: 1px solid #00f0ff;
+      border-bottom: 1px solid #00f0ff;
+    }
+
+    .message {
+      margin: 10px 0;
+      padding: 12px 18px;
+      border-radius: 20px;
+      max-width: 80%;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      animation: fadeIn 0.5s ease-in-out;
+      position: relative;
+    }
+
+    @keyframes fadeIn {
+      0% {opacity:0; transform: translateY(10px);}
+      100% {opacity:1; transform: translateY(0);}
+    }
+
+    .bot {
+      background: rgba(0,255,255,0.1);
+      border-left: 3px solid #00f0ff;
+      align-self: flex-start;
+      color: #00f0ff;
+      text-shadow: 0 0 2px #00f0ff;
+    }
+
+    .user {
+      background: rgba(255,0,255,0.2);
+      border-right: 3px solid #ff00ff;
+      align-self: flex-end;
+      color: #ff00ff;
+      text-shadow: 0 0 2px #ff00ff;
+      text-align: right;
+    }
+
+    /* === INPUT AREA === */
+    .input-area {
+      display: flex;
+      border-top: 1px solid #00f0ff;
+      background: rgba(0,0,0,0.3);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      outline: none;
+      border-radius: 0;
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    button {
+      padding: 12px 15px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(90deg, #00f0ff, #ff00ff);
+      color: #fff;
+      font-weight: bold;
+      text-shadow: 0 0 5px #00f0ff;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 10px #00f0ff, 0 0 20px #ff00ff;
+    }
+
+    /* === SERVICE BUTTONS === */
+    .service-buttons {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px;
+      background: rgba(0,0,0,0.3);
+      border-top: 1px solid #00f0ff;
+    }
+
+    .service-buttons button {
+      border-radius: 15px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    /* Typing animation dots for bot */
+    .typing::after {
+      content: '...';
+      animation: blink 1s steps(3) infinite;
+      color: #00f0ff;
+      margin-left: 3px;
+    }
+
+    @keyframes blink {
+      0%,20% {opacity:0;}
+      50% {opacity:1;}
+      100% {opacity:0;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Shapes -->
+  <div class="floating-shape" style="--i:0;"></div>
+  <div class="floating-shape" style="--i:1;"></div>
+  <div class="floating-shape" style="--i:2;"></div>
+  <div class="floating-shape" style="--i:3;"></div>
+
+  <div class="chat-container">
+    <div class="chat-header">TECHCARE Assistant</div>
+
+    <div class="language-select">
+      <select id="language" onchange="changeLanguage(this.value)">
+        <option value="en">English</option>
+        <option value="si">සිංහල</option>
+        <option value="ta">தமிழ்</option>
+      </select>
+    </div>
+
+    <div class="chat-box" id="chat-box">
+      <div class="message bot typing">Hello! How can I help you today?</div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="Type your message..." autofocus />
+      <button onclick="sendMessage()">Send</button>
+      <button onclick="startListening()">🎤</button>
+    </div>
+
+    <div class="service-buttons">
+      <button onclick="window.open('https://maps.google.com', '_blank')">🗺 Maps</button>
+      <button onclick="window.open('https://www.whatsapp.com/', '_blank')">💬 WhatsApp</button>
+      <button onclick="window.open('https://www.google.com/pay', '_blank')">💳 Payments</button>
+      <button onclick="appendMessage('bot','Visit Health Section for hospitals.')">🏥 Health</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+
+    let currentLang = 'en';
+
+    function changeLanguage(lang) { currentLang = lang; }
+
+    function sendMessage() {
+      const message = userInput.value.trim();
+      if(message === "") return;
+      appendMessage("user", message);
+      userInput.value = "";
+      setTimeout(() => { appendMessage("bot", getBotReply(message)); }, 500);
+    }
+
+    function appendMessage(sender, text) {
+      const msg = document.createElement("div");
+      msg.className = `message ${sender}`;
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    const replies = {
+      en: { hi: "Hello there! How can I help you?", how: "I'm just a bot, but I'm doing great!", name: "I'm TECHCARE Assistant.", bye: "Goodbye! Have a nice day.", help: "Sure! I can help you with TECHCARE services, locations, and tools." },
+      si: { hi: "හෙලෝ! ඔබට මම කෙසේ උදව් කළ හැකිද?", how: "මම යන්තමින් පමණක් මිතුරෙකු වගේය, නමුත් හොඳින් සිටිමි!", name: "මම TECHCARE සහායකය.", bye: "ගුඩ්බයි! සුභ දවසක්.", help: "ඔව්! TECHCARE සේවාවන්, ස්ථාන සහ මෙවලම් පිළිබඳ උදව් කළ හැකිය." },
+      ta: { hi: "ஹலோ! நான் உங்களுக்கு எப்படி உதவலாம்?", how: "நான் ஒரு பாட்டுக்கேற்ப, ஆனால் நன்றாக இருக்கிறேன்!", name: "நான் TECHCARE உதவியாளர்.", bye: "பிரியாவ்! நல்ல நாள்.", help: "நிச்சயமாக! TECHCARE சேவைகள், இடங்கள் மற்றும் கருவிகள் பற்றி உதவ முடியும்." }
+    };
+
+    function getBotReply(message) {
+      const msg = message.toLowerCase();
+      const langReplies = replies[currentLang];
+
+      // Action keywords
+      if(msg.includes("youtube")) {
+        window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(msg), "_blank");
+        return "🔎 Searching YouTube for: " + msg;
+      }
+      if(msg.includes("google") || msg.includes("search")) {
+        window.open("https://www.google.com/search?q=" + encodeURIComponent(msg), "_blank");
+        return "🔎 Searching Google for: " + msg;
+      }
+      if(msg.includes("help me do that")) {
+        return "Sure! You can click the buttons below or type your request, and I will guide you.";
+      }
+      if(msg.includes("maps") || msg.includes("location")) {
+        window.open("https://maps.google.com", "_blank");
+        return "Opening Google Maps...";
+      }
+      if(msg.includes("whatsapp")) {
+        window.open("https://web.whatsapp.com/", "_blank");
+        return "Opening WhatsApp Web...";
+      }
+
+      // Standard replies
+      if(msg.includes("hi") || msg.includes("hello")) return langReplies.hi;
+      if(msg.includes("how are you")) return langReplies.how;
+      if(msg.includes("your name")) return langReplies.name;
+      if(msg.includes("bye")) return langReplies.bye;
+      if(msg.includes("help")) return langReplies.help;
+
+      return langReplies.help;
+    }
+
+    // Voice Input
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    function startListening() { recognition.start(); }
+    recognition.addEventListener('result', (e) => {
+      const speech = e.results[0][0].transcript;
+      userInput.value = speech;
+      sendMessage();
+    });
+
+    // Enter key to send
+    userInput.addEventListener("keypress", function(e) { if(e.key === "Enter") sendMessage(); });
+  </script>
+
+</body>
+</html>
